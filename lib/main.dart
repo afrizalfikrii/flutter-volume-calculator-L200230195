@@ -1,12 +1,28 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
 import 'dart:math';
 
 void main() {
   runApp(const VolumeCalculatorApp());
 }
 
-// ===================== APP ENTRY =====================
+class AppColors {
+  // Base
+  static const bg = Color(0xFF0F1117);
+  static const surface = Color(0xFF1A1D27);
+  static const surfaceHigh = Color(0xFF22263A);
+  static const border = Color(0xFF2A2D3E);
+
+  // Text
+  static const textPrimary = Colors.white;
+  static const textSecondary = Color(0xFF8B90A8);
+  static const textMuted = Color(0xFF4B5063);
+
+  // Per-shape accent (flat solid colors)
+  static const kubus = Color(0xFF6366F1); // Indigo
+  static const tabung = Color(0xFF10B981); // Emerald
+  static const kerucut = Color(0xFFF59E0B); // Amber
+}
+
 class VolumeCalculatorApp extends StatelessWidget {
   const VolumeCalculatorApp({super.key});
 
@@ -16,18 +32,18 @@ class VolumeCalculatorApp extends StatelessWidget {
       title: 'Kalkulator Volume 3D',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0A0E1A),
+        scaffoldBackgroundColor: AppColors.bg,
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
+          backgroundColor: AppColors.bg,
           elevation: 0,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
           ),
-          iconTheme: IconThemeData(color: Colors.white),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
         ),
       ),
       home: const HomePage(),
@@ -35,203 +51,179 @@ class VolumeCalculatorApp extends StatelessWidget {
   }
 }
 
-// ===================== ANIMATED BACKGROUND =====================
-class AnimatedBackground extends StatefulWidget {
-  final Widget child;
-  const AnimatedBackground({super.key, required this.child});
-
-  @override
-  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
-}
-
-class _AnimatedBackgroundState extends State<AnimatedBackground>
-    with TickerProviderStateMixin {
-  late AnimationController _orb1;
-  late AnimationController _orb2;
-  late AnimationController _orb3;
-
-  @override
-  void initState() {
-    super.initState();
-    _orb1 = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 8),
-    )..repeat(reverse: true);
-    _orb2 = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 11),
-    )..repeat(reverse: true);
-    _orb3 = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 14),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _orb1.dispose();
-    _orb2.dispose();
-    _orb3.dispose();
-    super.dispose();
-  }
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return Stack(
-      children: [
-        // Dark base gradient
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF0A0E1A), Color(0xFF0D1220), Color(0xFF0A0E1A)],
-            ),
-          ),
-        ),
-        // Orb 1 – Violet
-        AnimatedBuilder(
-          animation: _orb1,
-          builder: (_, __) => Positioned(
-            top: -60 + _orb1.value * 40,
-            left: -60 + _orb1.value * 30,
-            child: _glowOrb(320, const Color(0xFF7C3AED), 0.35),
-          ),
-        ),
-        // Orb 2 – Cyan
-        AnimatedBuilder(
-          animation: _orb2,
-          builder: (_, __) => Positioned(
-            bottom: -80 + _orb2.value * 50,
-            right: -80 + _orb2.value * 40,
-            child: _glowOrb(300, const Color(0xFF06B6D4), 0.3),
-          ),
-        ),
-        // Orb 3 – Pink
-        AnimatedBuilder(
-          animation: _orb3,
-          builder: (_, __) => Positioned(
-            top: size.height * 0.3 + _orb3.value * 60,
-            left: size.width * 0.55 + _orb3.value * 20,
-            child: _glowOrb(220, const Color(0xFFEC4899), 0.25),
-          ),
-        ),
-        // Blur overlay
-        BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 70, sigmaY: 70),
-          child: Container(color: Colors.transparent),
-        ),
-        SafeArea(child: widget.child),
-      ],
-    );
-  }
-
-  Widget _glowOrb(double size, Color color, double opacity) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: opacity),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.15),
-            blurRadius: 80,
-            spreadRadius: 30,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ===================== GLASS CARD =====================
-class GlassCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final VoidCallback? onTap;
-  final Color? borderColor;
-
-  const GlassCard({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(20),
-    this.onTap,
-    this.borderColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: padding,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: (borderColor ?? Colors.white).withValues(alpha: 0.18),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            // ---- Header ----
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.kubus.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'KALKULATOR 3D',
+                    style: TextStyle(
+                      color: AppColors.kubus,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
               ],
             ),
-            child: child,
-          ),
+            const SizedBox(height: 20),
+            const Text(
+              'Hitung Volume\nBangun Ruang',
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+                height: 1.15,
+                letterSpacing: -0.5,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Pilih bangun ruang untuk mulai menghitung.',
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 36),
+
+            // ---- Divider label ----
+            const _SectionLabel(label: 'Pilih Bangun'),
+            const SizedBox(height: 14),
+
+            // ---- Menu Cards ----
+            _ShapeCard(
+              title: 'Kubus',
+              subtitle: 'Enam sisi persegi sama panjang',
+              formula: 'V = s³',
+              icon: Icons.view_in_ar_rounded,
+              accent: AppColors.kubus,
+              onTap: () => Navigator.push(context, _route(const KubusPage())),
+            ),
+            const SizedBox(height: 12),
+            _ShapeCard(
+              title: 'Tabung',
+              subtitle: 'Alas dan tutup berbentuk lingkaran',
+              formula: 'V = π × r² × t',
+              icon: Icons.storage_rounded,
+              accent: AppColors.tabung,
+              onTap: () => Navigator.push(context, _route(const TabungPage())),
+            ),
+            const SizedBox(height: 12),
+            _ShapeCard(
+              title: 'Kerucut',
+              subtitle: 'Alas lingkaran dengan puncak lancip',
+              formula: 'V = ⅓ × π × r² × t',
+              icon: Icons.change_history_rounded,
+              accent: AppColors.kerucut,
+              onTap: () => Navigator.push(context, _route(const KerucutPage())),
+            ),
+
+            const SizedBox(height: 48),
+
+            // ---- Footer ----
+            const Divider(color: AppColors.border, thickness: 1),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: AppColors.kubus,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'L200230195  ·  Teknik Informatika',
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// ===================== TAPPABLE MENU CARD =====================
-class _MenuCard extends StatefulWidget {
+class _SectionLabel extends StatelessWidget {
+  final String label;
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      style: const TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textMuted,
+        letterSpacing: 2,
+      ),
+    );
+  }
+}
+
+class _ShapeCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final String formula;
   final IconData icon;
-  final List<Color> gradient;
+  final Color accent;
   final VoidCallback onTap;
 
-  const _MenuCard({
+  const _ShapeCard({
     required this.title,
     required this.subtitle,
     required this.formula,
     required this.icon,
-    required this.gradient,
+    required this.accent,
     required this.onTap,
   });
 
   @override
-  State<_MenuCard> createState() => _MenuCardState();
+  State<_ShapeCard> createState() => _ShapeCardState();
 }
 
-class _MenuCardState extends State<_MenuCard>
+class _ShapeCardState extends State<_ShapeCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
-  late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 120),
-      lowerBound: 0.95,
+      duration: const Duration(milliseconds: 100),
+      lowerBound: 0.97,
       upperBound: 1.0,
     )..value = 1.0;
-    _scale = _ctrl;
   }
 
   @override
@@ -250,106 +242,78 @@ class _MenuCardState extends State<_MenuCard>
       },
       onTapCancel: () => _ctrl.forward(),
       child: ScaleTransition(
-        scale: _scale,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: widget.gradient.first.withValues(alpha: 0.4),
-                  width: 1.5,
+        scale: _ctrl,
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border, width: 1),
+          ),
+          child: Row(
+            children: [
+              // Icon box
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: widget.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.gradient.first.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                child: Icon(widget.icon, color: widget.accent, size: 26),
               ),
-              child: Row(
-                children: [
-                  // Ikon
-                  Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: widget.gradient,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+              const SizedBox(width: 16),
+              // Texts
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
                       ),
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.gradient.last.withValues(alpha: 0.45),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
                     ),
-                    child: Icon(widget.icon, size: 34, color: Colors.white),
-                  ),
-                  const SizedBox(width: 18),
-                  // Text
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.subtitle,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.55),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: widget.gradient.first.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            widget.formula,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: widget.gradient.first.withValues(alpha: 0.9),
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 3),
+                    Text(
+                      widget.subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.white.withValues(alpha: 0.4),
-                    size: 18,
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: widget.accent.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        widget.formula,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: widget.accent,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+                size: 22,
+              ),
+            ],
           ),
         ),
       ),
@@ -357,226 +321,63 @@ class _MenuCardState extends State<_MenuCard>
   }
 }
 
-// ===================== HOME PAGE =====================
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: AnimatedBackground(
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            // ---- Hero Header ----
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7C3AED), Color(0xFF06B6D4)],
-                        ),
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Text(
-                        '✦  KALKULATOR 3D',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: [Color(0xFFE2D9F3), Colors.white],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ).createShader(bounds),
-                      child: const Text(
-                        'Hitung Volume\nBangun Ruang',
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          height: 1.2,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Pilih bangun di bawah untuk mulai menghitung.',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.white.withValues(alpha: 0.5),
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
-            ),
-
-            // ---- Menu Cards ----
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _MenuCard(
-                    title: 'Kubus',
-                    subtitle: 'Bangun ruang dengan 6 sisi persegi',
-                    formula: 'V = s³',
-                    icon: Icons.view_in_ar_rounded,
-                    gradient: const [Color(0xFF7C3AED), Color(0xFFA855F7)],
-                    onTap: () =>
-                        Navigator.push(context, _slideRoute(const KubusPage())),
-                  ),
-                  const SizedBox(height: 16),
-                  _MenuCard(
-                    title: 'Tabung',
-                    subtitle: 'Bangun ruang berbentuk silinder',
-                    formula: 'V = π × r² × t',
-                    icon: Icons.storage_rounded,
-                    gradient: const [Color(0xFF0891B2), Color(0xFF06B6D4)],
-                    onTap: () => Navigator.push(
-                      context,
-                      _slideRoute(const TabungPage()),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _MenuCard(
-                    title: 'Kerucut',
-                    subtitle: 'Bangun ruang dengan alas lingkaran',
-                    formula: 'V = ⅓ × π × r² × t',
-                    icon: Icons.change_history_rounded,
-                    gradient: const [Color(0xFFBE185D), Color(0xFFEC4899)],
-                    onTap: () => Navigator.push(
-                      context,
-                      _slideRoute(const KerucutPage()),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                ]),
-              ),
-            ),
-
-            // ---- Footer ----
-            SliverToBoxAdapter(
-              child: Center(
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 32),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.13)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFFA855F7),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'L200230195  ·  Teknik Informatika',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-PageRoute _slideRoute(Widget page) {
+PageRoute _route(Widget page) {
   return PageRouteBuilder(
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (_, anim, __, child) {
       final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(1.0, 0.0),
+          begin: const Offset(1, 0),
           end: Offset.zero,
         ).animate(curved),
-        child: FadeTransition(opacity: anim, child: child),
+        child: child,
       );
     },
-    transitionDuration: const Duration(milliseconds: 400),
+    transitionDuration: const Duration(milliseconds: 380),
   );
 }
 
-// ===================== GLASS TEXT FIELD =====================
-class GlassTextField extends StatelessWidget {
+class _FlatTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final IconData icon;
-  final Color accentColor;
+  final Color accent;
 
-  const GlassTextField({
-    super.key,
+  const _FlatTextField({
     required this.controller,
     required this.label,
     required this.icon,
-    required this.accentColor,
+    required this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 1.5),
+        color: AppColors.surfaceHigh,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: TextField(
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         style: const TextStyle(
-          color: Colors.white,
-          fontSize: 18,
+          color: AppColors.textPrimary,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
-          prefixIcon: Icon(icon, color: accentColor),
+          labelStyle: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 14,
+          ),
+          prefixIcon: Icon(icon, color: accent, size: 22),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 20,
+            horizontal: 16,
+            vertical: 18,
           ),
         ),
       ),
@@ -584,38 +385,34 @@ class GlassTextField extends StatelessWidget {
   }
 }
 
-// ===================== GRADIENT BUTTON =====================
-class GradientButton extends StatefulWidget {
+class _FlatButton extends StatefulWidget {
   final VoidCallback onPressed;
   final String label;
-  final List<Color> gradient;
+  final Color color;
 
-  const GradientButton({
-    super.key,
+  const _FlatButton({
     required this.onPressed,
     required this.label,
-    required this.gradient,
+    required this.color,
   });
 
   @override
-  State<GradientButton> createState() => _GradientButtonState();
+  State<_FlatButton> createState() => _FlatButtonState();
 }
 
-class _GradientButtonState extends State<GradientButton>
+class _FlatButtonState extends State<_FlatButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
-  late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
-      lowerBound: 0.96,
+      duration: const Duration(milliseconds: 90),
+      lowerBound: 0.97,
       upperBound: 1.0,
     )..value = 1.0;
-    _scale = _ctrl;
   }
 
   @override
@@ -634,24 +431,13 @@ class _GradientButtonState extends State<GradientButton>
       },
       onTapCancel: () => _ctrl.forward(),
       child: ScaleTransition(
-        scale: _scale,
+        scale: _ctrl,
         child: Container(
-          height: 58,
+          height: 54,
           width: double.infinity,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.gradient,
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: widget.gradient.last.withValues(alpha: 0.5),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: widget.color,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Center(
             child: Text(
@@ -659,8 +445,8 @@ class _GradientButtonState extends State<GradientButton>
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
-                fontSize: 16,
-                letterSpacing: 1.8,
+                fontSize: 15,
+                letterSpacing: 1.5,
               ),
             ),
           ),
@@ -670,32 +456,28 @@ class _GradientButtonState extends State<GradientButton>
   }
 }
 
-// ===================== RESULT BOX =====================
-class AnimatedResultBox extends StatelessWidget {
+class _ResultBox extends StatelessWidget {
   final String hasil;
-  final List<Color> gradient;
-  final String unitLabel;
+  final Color accent;
+  final String label;
 
-  const AnimatedResultBox({
-    super.key,
+  const _ResultBox({
     required this.hasil,
-    required this.gradient,
-    this.unitLabel = 'Volume',
+    required this.accent,
+    required this.label,
   });
 
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 450),
-      transitionBuilder: (child, anim) {
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.3),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-          child: FadeTransition(opacity: anim, child: child),
-        );
-      },
+      duration: const Duration(milliseconds: 400),
+      transitionBuilder: (child, anim) => SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.25),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        child: FadeTransition(opacity: anim, child: child),
+      ),
       child: hasil.isEmpty
           ? const SizedBox.shrink()
           : Container(
@@ -703,50 +485,39 @@ class AnimatedResultBox extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: gradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                color: accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.3),
+                  width: 1.5,
                 ),
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: gradient.last.withValues(alpha: 0.45),
-                    blurRadius: 30,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
               ),
               child: Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        color: Colors.white70,
-                        size: 16,
-                      ),
+                      Icon(Icons.check_circle_rounded, color: accent, size: 15),
                       const SizedBox(width: 6),
                       Text(
-                        'HASIL $unitLabel'.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
+                        'HASIL VOLUME $label'.toUpperCase(),
+                        style: TextStyle(
+                          color: accent,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 2.5,
+                          letterSpacing: 2,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     hasil,
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 40,
+                      color: AppColors.textPrimary,
+                      fontSize: 38,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 1.0,
+                      letterSpacing: -0.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -757,45 +528,54 @@ class AnimatedResultBox extends StatelessWidget {
   }
 }
 
-// ===================== FORMULA DISPLAY =====================
-class FormulaCard extends StatelessWidget {
-  final String formula;
-  final List<Color> gradient;
+class _PageHeader extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final Color accent;
 
-  const FormulaCard({super.key, required this.formula, required this.gradient});
+  const _PageHeader({
+    required this.title,
+    required this.icon,
+    required this.accent,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: gradient.first.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: gradient.first.withValues(alpha: 0.3), width: 1.5),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.functions_rounded, color: gradient.first, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              formula,
-              style: TextStyle(
-                color: gradient.first.withValues(alpha: 0.9),
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, color: accent, size: 24),
+        ),
+        const SizedBox(width: 14),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.2,
               ),
             ),
-          ),
-        ],
-      ),
+            const Text(
+              'Kalkulator Volume',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-// ===================== KUBUS PAGE =====================
 class KubusPage extends StatefulWidget {
   const KubusPage({super.key});
 
@@ -804,16 +584,13 @@ class KubusPage extends StatefulWidget {
 }
 
 class _KubusPageState extends State<KubusPage> {
-  final TextEditingController _sisiController = TextEditingController();
+  final _sisiCtrl = TextEditingController();
   String _hasil = '';
 
-  static const _gradient = [Color(0xFF7C3AED), Color(0xFFA855F7)];
-  static const _accent = Color(0xFFA855F7);
-
-  void _hitungVolume() {
-    final sisi = double.tryParse(_sisiController.text);
-    if (sisi != null && sisi > 0) {
-      setState(() => _hasil = '${pow(sisi, 3).toStringAsFixed(2)} cm³');
+  void _hitung() {
+    final s = double.tryParse(_sisiCtrl.text);
+    if (s != null && s > 0) {
+      setState(() => _hasil = '${pow(s, 3).toStringAsFixed(2)} cm³');
     } else {
       setState(() => _hasil = 'Input tidak valid');
     }
@@ -821,51 +598,47 @@ class _KubusPageState extends State<KubusPage> {
 
   @override
   void dispose() {
-    _sisiController.dispose();
+    _sisiCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(title: const Text('Volume Kubus')),
-      body: AnimatedBackground(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
-              _pageHeader('Kubus', Icons.view_in_ar_rounded, _gradient),
-              const SizedBox(height: 24),
-              FormulaCard(formula: 'V  =  s³', gradient: _gradient),
-              const SizedBox(height: 20),
-              GlassCard(
-                borderColor: _accent,
-                child: Column(
-                  children: [
-                    GlassTextField(
-                      controller: _sisiController,
-                      label: 'Panjang Sisi / s (cm)',
-                      icon: Icons.straighten_rounded,
-                      accentColor: _accent,
-                    ),
-                    const SizedBox(height: 24),
-                    GradientButton(
-                      onPressed: _hitungVolume,
-                      label: 'HITUNG',
-                      gradient: _gradient,
-                    ),
-                  ],
-                ),
+              const _PageHeader(
+                title: 'Kubus',
+                icon: Icons.view_in_ar_rounded,
+                accent: AppColors.kubus,
               ),
               const SizedBox(height: 28),
-              AnimatedResultBox(
+              _FormulaRow(formula: 'V  =  s³', accent: AppColors.kubus),
+              const SizedBox(height: 20),
+              _FlatTextField(
+                controller: _sisiCtrl,
+                label: 'Panjang Sisi / s (cm)',
+                icon: Icons.straighten_rounded,
+                accent: AppColors.kubus,
+              ),
+              const SizedBox(height: 16),
+              _FlatButton(
+                onPressed: _hitung,
+                label: 'HITUNG',
+                color: AppColors.kubus,
+              ),
+              const SizedBox(height: 24),
+              _ResultBox(
                 hasil: _hasil,
-                gradient: _gradient,
-                unitLabel: 'Kubus',
+                accent: AppColors.kubus,
+                label: 'Kubus',
               ),
             ],
           ),
@@ -875,7 +648,6 @@ class _KubusPageState extends State<KubusPage> {
   }
 }
 
-// ===================== TABUNG PAGE =====================
 class TabungPage extends StatefulWidget {
   const TabungPage({super.key});
 
@@ -884,16 +656,13 @@ class TabungPage extends StatefulWidget {
 }
 
 class _TabungPageState extends State<TabungPage> {
-  final TextEditingController _jariController = TextEditingController();
-  final TextEditingController _tinggiController = TextEditingController();
+  final _jariCtrl = TextEditingController();
+  final _tinggiCtrl = TextEditingController();
   String _hasil = '';
 
-  static const _gradient = [Color(0xFF0891B2), Color(0xFF06B6D4)];
-  static const _accent = Color(0xFF06B6D4);
-
-  void _hitungVolume() {
-    final r = double.tryParse(_jariController.text);
-    final t = double.tryParse(_tinggiController.text);
+  void _hitung() {
+    final r = double.tryParse(_jariCtrl.text);
+    final t = double.tryParse(_tinggiCtrl.text);
     if (r != null && t != null && r > 0 && t > 0) {
       setState(() => _hasil = '${(pi * pow(r, 2) * t).toStringAsFixed(2)} cm³');
     } else {
@@ -903,59 +672,58 @@ class _TabungPageState extends State<TabungPage> {
 
   @override
   void dispose() {
-    _jariController.dispose();
-    _tinggiController.dispose();
+    _jariCtrl.dispose();
+    _tinggiCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(title: const Text('Volume Tabung')),
-      body: AnimatedBackground(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
-              _pageHeader('Tabung', Icons.storage_rounded, _gradient),
-              const SizedBox(height: 24),
-              FormulaCard(formula: 'V  =  π  ×  r²  ×  t', gradient: _gradient),
-              const SizedBox(height: 20),
-              GlassCard(
-                borderColor: _accent,
-                child: Column(
-                  children: [
-                    GlassTextField(
-                      controller: _jariController,
-                      label: 'Jari-jari / r (cm)',
-                      icon: Icons.radio_button_unchecked_rounded,
-                      accentColor: _accent,
-                    ),
-                    const SizedBox(height: 16),
-                    GlassTextField(
-                      controller: _tinggiController,
-                      label: 'Tinggi / t (cm)',
-                      icon: Icons.height_rounded,
-                      accentColor: _accent,
-                    ),
-                    const SizedBox(height: 24),
-                    GradientButton(
-                      onPressed: _hitungVolume,
-                      label: 'HITUNG',
-                      gradient: _gradient,
-                    ),
-                  ],
-                ),
+              const _PageHeader(
+                title: 'Tabung',
+                icon: Icons.storage_rounded,
+                accent: AppColors.tabung,
               ),
               const SizedBox(height: 28),
-              AnimatedResultBox(
+              _FormulaRow(
+                formula: 'V  =  π  ×  r²  ×  t',
+                accent: AppColors.tabung,
+              ),
+              const SizedBox(height: 20),
+              _FlatTextField(
+                controller: _jariCtrl,
+                label: 'Jari-jari / r (cm)',
+                icon: Icons.radio_button_unchecked_rounded,
+                accent: AppColors.tabung,
+              ),
+              const SizedBox(height: 12),
+              _FlatTextField(
+                controller: _tinggiCtrl,
+                label: 'Tinggi / t (cm)',
+                icon: Icons.height_rounded,
+                accent: AppColors.tabung,
+              ),
+              const SizedBox(height: 16),
+              _FlatButton(
+                onPressed: _hitung,
+                label: 'HITUNG',
+                color: AppColors.tabung,
+              ),
+              const SizedBox(height: 24),
+              _ResultBox(
                 hasil: _hasil,
-                gradient: _gradient,
-                unitLabel: 'Tabung',
+                accent: AppColors.tabung,
+                label: 'Tabung',
               ),
             ],
           ),
@@ -965,7 +733,6 @@ class _TabungPageState extends State<TabungPage> {
   }
 }
 
-// ===================== KERUCUT PAGE =====================
 class KerucutPage extends StatefulWidget {
   const KerucutPage({super.key});
 
@@ -974,16 +741,13 @@ class KerucutPage extends StatefulWidget {
 }
 
 class _KerucutPageState extends State<KerucutPage> {
-  final TextEditingController _jariController = TextEditingController();
-  final TextEditingController _tinggiController = TextEditingController();
+  final _jariCtrl = TextEditingController();
+  final _tinggiCtrl = TextEditingController();
   String _hasil = '';
 
-  static const _gradient = [Color(0xFFBE185D), Color(0xFFEC4899)];
-  static const _accent = Color(0xFFEC4899);
-
-  void _hitungVolume() {
-    final r = double.tryParse(_jariController.text);
-    final t = double.tryParse(_tinggiController.text);
+  void _hitung() {
+    final r = double.tryParse(_jariCtrl.text);
+    final t = double.tryParse(_tinggiCtrl.text);
     if (r != null && t != null && r > 0 && t > 0) {
       setState(
         () =>
@@ -996,62 +760,58 @@ class _KerucutPageState extends State<KerucutPage> {
 
   @override
   void dispose() {
-    _jariController.dispose();
-    _tinggiController.dispose();
+    _jariCtrl.dispose();
+    _tinggiCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
+      backgroundColor: AppColors.bg,
       appBar: AppBar(title: const Text('Volume Kerucut')),
-      body: AnimatedBackground(
+      body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
-              _pageHeader('Kerucut', Icons.change_history_rounded, _gradient),
-              const SizedBox(height: 24),
-              FormulaCard(
-                formula: 'V  =  ⅓  ×  π  ×  r²  ×  t',
-                gradient: _gradient,
-              ),
-              const SizedBox(height: 20),
-              GlassCard(
-                borderColor: _accent,
-                child: Column(
-                  children: [
-                    GlassTextField(
-                      controller: _jariController,
-                      label: 'Jari-jari / r (cm)',
-                      icon: Icons.radio_button_unchecked_rounded,
-                      accentColor: _accent,
-                    ),
-                    const SizedBox(height: 16),
-                    GlassTextField(
-                      controller: _tinggiController,
-                      label: 'Tinggi / t (cm)',
-                      icon: Icons.height_rounded,
-                      accentColor: _accent,
-                    ),
-                    const SizedBox(height: 24),
-                    GradientButton(
-                      onPressed: _hitungVolume,
-                      label: 'HITUNG',
-                      gradient: _gradient,
-                    ),
-                  ],
-                ),
+              const _PageHeader(
+                title: 'Kerucut',
+                icon: Icons.change_history_rounded,
+                accent: AppColors.kerucut,
               ),
               const SizedBox(height: 28),
-              AnimatedResultBox(
+              _FormulaRow(
+                formula: 'V  =  ⅓  ×  π  ×  r²  ×  t',
+                accent: AppColors.kerucut,
+              ),
+              const SizedBox(height: 20),
+              _FlatTextField(
+                controller: _jariCtrl,
+                label: 'Jari-jari / r (cm)',
+                icon: Icons.radio_button_unchecked_rounded,
+                accent: AppColors.kerucut,
+              ),
+              const SizedBox(height: 12),
+              _FlatTextField(
+                controller: _tinggiCtrl,
+                label: 'Tinggi / t (cm)',
+                icon: Icons.height_rounded,
+                accent: AppColors.kerucut,
+              ),
+              const SizedBox(height: 16),
+              _FlatButton(
+                onPressed: _hitung,
+                label: 'HITUNG',
+                color: AppColors.kerucut,
+              ),
+              const SizedBox(height: 24),
+              _ResultBox(
                 hasil: _hasil,
-                gradient: _gradient,
-                unitLabel: 'Kerucut',
+                accent: AppColors.kerucut,
+                label: 'Kerucut',
               ),
             ],
           ),
@@ -1061,52 +821,37 @@ class _KerucutPageState extends State<KerucutPage> {
   }
 }
 
-// ===================== SHARED PAGE HEADER =====================
-Widget _pageHeader(String title, IconData icon, List<Color> gradient) {
-  return Row(
-    children: [
-      Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: gradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: gradient.last.withValues(alpha: 0.5),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Icon(icon, color: Colors.white, size: 28),
+class _FormulaRow extends StatelessWidget {
+  final String formula;
+  final Color accent;
+
+  const _FormulaRow({required this.formula, required this.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceHigh,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
-      const SizedBox(width: 16),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
+          Icon(Icons.functions_rounded, color: accent, size: 18),
+          const SizedBox(width: 12),
           Text(
-            title,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: 0.5,
-            ),
-          ),
-          Text(
-            'Kalkulator Volume',
+            formula,
             style: TextStyle(
-              fontSize: 13,
-              color: Colors.white.withValues(alpha: 0.45),
+              color: accent,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
             ),
           ),
         ],
       ),
-    ],
-  );
+    );
+  }
 }
